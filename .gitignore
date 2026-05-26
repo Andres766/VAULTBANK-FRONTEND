@@ -1,0 +1,26 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Angular
+/dist/
+/tmp/
+/out-tsc/
+.angular/
+
+# Environment
+src/environments/environment.prod.ts
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db

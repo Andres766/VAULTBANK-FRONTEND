@@ -1,0 +1,10 @@
+<div *ngIf="isLoggedIn" class="flex min-h-screen bg-gray-50">
+  <div class="w-64 bg-slate-900 flex-shrink-0">
+    <app-navigation></app-navigation>
+  </div>
+  <div class="flex-1 overflow-auto bg-gray-50">
+    <router-outlet></router-outlet>
+  </div>
+</div>
+
+<router-outlet *ngIf="!isLoggedIn"></router-outlet>

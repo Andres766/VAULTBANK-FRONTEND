@@ -1,0 +1,335 @@
+<section class="min-h-screen bg-gradient-to-br from-slate-100 via-gray-50 to-cyan-50 px-8 py-8">
+  <!-- Breadcrumb -->
+  <nav class="text-sm text-gray-500 mb-4">
+    <span>Dashboard</span>
+    <span class="mx-2">›</span>
+    <span class="text-gray-900 font-medium">Simulador Financiero</span>
+  </nav>
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Simulador Financiero</h1>
+    <p class="text-gray-600 mt-1 text-sm">Calcula tus pagos, intereses y rentabilidad proyectada.</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="mb-8 border-b border-gray-200">
+    <div class="flex gap-8">
+      <button
+        (click)="setTab('prestamo')"
+        [class.border-b-2]="tab === 'prestamo'"
+        [class.border-cyan-600]="tab === 'prestamo'"
+        [class.text-gray-900]="tab === 'prestamo'"
+        [class.text-gray-500]="tab !== 'prestamo'"
+        class="pb-4 font-semibold transition-colors duration-200"
+      >
+        Simulador de Préstamo
+      </button>
+      <button
+        (click)="setTab('cdt')"
+        [class.border-b-2]="tab === 'cdt'"
+        [class.border-cyan-600]="tab === 'cdt'"
+        [class.text-gray-900]="tab === 'cdt'"
+        [class.text-gray-500]="tab !== 'cdt'"
+        class="pb-4 font-semibold transition-colors duration-200"
+      >
+        Simulador de CDT
+      </button>
+      <button
+        (click)="setTab('ahorro')"
+        [class.border-b-2]="tab === 'ahorro'"
+        [class.border-cyan-600]="tab === 'ahorro'"
+        [class.text-gray-900]="tab === 'ahorro'"
+        [class.text-gray-500]="tab !== 'ahorro'"
+        class="pb-4 font-semibold transition-colors duration-200"
+      >
+        Simulador de Ahorro
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="mb-6 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
+    <div class="flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+      </svg>
+      {{ error }}
+    </div>
+  </div>
+
+  <!-- Simulador de Préstamo -->
+  <div *ngIf="tab === 'prestamo'" class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 max-w-2xl">
+    <h2 class="text-xl font-bold text-gray-900 mb-6">Simulador de Préstamo</h2>
+    <form [formGroup]="prestamoForm" (ngSubmit)="simularPrestamo()" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label for="monto" class="block text-sm font-semibold text-gray-900 mb-2">
+            Monto <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="monto"
+            type="number"
+            formControlName="monto"
+            placeholder="1000000"
+            step="0.01"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent transition-all duration-200"
+            [class.border-red-500]="prestamoForm.get('monto')?.invalid && prestamoForm.get('monto')?.touched"
+          />
+        </div>
+        <div>
+          <label for="tasa" class="block text-sm font-semibold text-gray-900 mb-2">
+            Tasa Mensual (%) <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="tasa"
+            type="number"
+            formControlName="tasa"
+            placeholder="1.85"
+            step="0.01"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent transition-all duration-200"
+            [class.border-red-500]="prestamoForm.get('tasa')?.invalid && prestamoForm.get('tasa')?.touched"
+          />
+        </div>
+        <div>
+          <label for="cuotas" class="block text-sm font-semibold text-gray-900 mb-2">
+            Número de Cuotas <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="cuotas"
+            type="number"
+            formControlName="cuotas"
+            placeholder="60"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent transition-all duration-200"
+            [class.border-red-500]="prestamoForm.get('cuotas')?.invalid && prestamoForm.get('cuotas')?.touched"
+          />
+        </div>
+      </div>
+      <button
+        type="submit"
+        [disabled]="!prestamoForm.valid || loadingPrestamo"
+        class="w-full bg-cyan-600 hover:bg-cyan-700 disabled:bg-gray-400 text-white font-semibold px-6 py-2.5 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
+      >
+        <span *ngIf="!loadingPrestamo">Simular</span>
+        <span *ngIf="loadingPrestamo" class="flex items-center gap-2">
+          <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Calculando...
+        </span>
+      </button>
+    </form>
+
+    <div *ngIf="resultadoPrestamo" class="mt-8 bg-cyan-50 border border-cyan-200 rounded-xl p-6">
+      <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        Resultados de la Simulación
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-lg p-4">
+          <p class="text-sm text-gray-500 mb-1">Cuota Mensual</p>
+          <p class="text-2xl font-bold text-gray-900">${{ resultadoPrestamo.cuotaMensual | number: '1.2-2' }}</p>
+        </div>
+        <div class="bg-white rounded-lg p-4">
+          <p class="text-sm text-gray-500 mb-1">Total Intereses</p>
+          <p class="text-2xl font-bold text-gray-900">${{ resultadoPrestamo.totalIntereses | number: '1.2-2' }}</p>
+        </div>
+        <div class="bg-white rounded-lg p-4">
+          <p class="text-sm text-gray-500 mb-1">Total a Pagar</p>
+          <p class="text-2xl font-bold text-gray-900">${{ resultadoPrestamo.totalPagar | number: '1.2-2' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulador de CDT -->
+  <div *ngIf="tab === 'cdt'" class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 max-w-2xl">
+    <h2 class="text-xl font-bold text-gray-900 mb-6">Simulador de CDT</h2>
+    <form [formGroup]="cdtForm" (ngSubmit)="simularCdt()" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label for="capital" class="block text-sm font-semibold text-gray-900 mb-2">
+            Capital Inicial <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="capital"
+            type="number"
+            formControlName="capital"
+            placeholder="1000000"
+            step="0.01"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent transition-all duration-200"
+            [class.border-red-500]="cdtForm.get('capital')?.invalid && cdtForm.get('capital')?.touched"
+          />
+        </div>
+        <div>
+          <label for="tasa-cdt" class="block text-sm font-semibold text-gray-900 mb-2">
+            Tasa Anual (%) <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="tasa-cdt"
+            type="number"
+            formControlName="tasa"
+            placeholder="9.75"
+            step="0.01"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent transition-all duration-200"
+            [class.border-red-500]="cdtForm.get('tasa')?.invalid && cdtForm.get('tasa')?.touched"
+          />
+        </div>
+        <div>
+          <label for="dias" class="block text-sm font-semibold text-gray-900 mb-2">
+            Días <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="dias"
+            type="number"
+            formControlName="dias"
+            placeholder="360"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent transition-all duration-200"
+            [class.border-red-500]="cdtForm.get('dias')?.invalid && cdtForm.get('dias')?.touched"
+          />
+        </div>
+      </div>
+      <button
+        type="submit"
+        [disabled]="!cdtForm.valid || loadingCdt"
+        class="w-full bg-cyan-600 hover:bg-cyan-700 disabled:bg-gray-400 text-white font-semibold px-6 py-2.5 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
+      >
+        <span *ngIf="!loadingCdt">Simular</span>
+        <span *ngIf="loadingCdt" class="flex items-center gap-2">
+          <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Calculando...
+        </span>
+      </button>
+    </form>
+
+    <div *ngIf="resultadoCdt" class="mt-8 bg-cyan-50 border border-cyan-200 rounded-xl p-6">
+      <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        Resultados de la Simulación
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-lg p-4">
+          <p class="text-sm text-gray-500 mb-1">Intereses Generados</p>
+          <p class="text-2xl font-bold text-gray-900">${{ resultadoCdt.interesesGanados | number: '1.2-2' }}</p>
+        </div>
+        <div class="bg-white rounded-lg p-4">
+          <p class="text-sm text-gray-500 mb-1">Total a Recibir</p>
+          <p class="text-2xl font-bold text-gray-900">${{ resultadoCdt.valorVencimiento | number: '1.2-2' }}</p>
+        </div>
+        <div class="bg-white rounded-lg p-4">
+          <p class="text-sm text-gray-500 mb-1">Rendimiento</p>
+          <p class="text-2xl font-bold text-gray-900">{{ resultadoCdt.rentabilidadEfectiva | number: '1.2-2' }}%</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulador de Ahorro -->
+  <div *ngIf="tab === 'ahorro'" class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 max-w-2xl">
+    <h2 class="text-xl font-bold text-gray-900 mb-6">Simulador de Ahorro</h2>
+    <form [formGroup]="ahorroForm" (ngSubmit)="simularAhorro()" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label for="saldo" class="block text-sm font-semibold text-gray-900 mb-2">
+            Saldo Inicial <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="saldo"
+            type="number"
+            formControlName="saldo"
+            placeholder="100000"
+            step="0.01"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent transition-all duration-200"
+            [class.border-red-500]="ahorroForm.get('saldo')?.invalid && ahorroForm.get('saldo')?.touched"
+          />
+        </div>
+        <div>
+          <label for="deposito" class="block text-sm font-semibold text-gray-900 mb-2">
+            Depósito Mensual <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="deposito"
+            type="number"
+            formControlName="deposito"
+            placeholder="50000"
+            step="0.01"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent transition-all duration-200"
+            [class.border-red-500]="ahorroForm.get('deposito')?.invalid && ahorroForm.get('deposito')?.touched"
+          />
+        </div>
+        <div>
+          <label for="tasa-ahorro" class="block text-sm font-semibold text-gray-900 mb-2">
+            Tasa Mensual (%) <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="tasa-ahorro"
+            type="number"
+            formControlName="tasa"
+            placeholder="4.25"
+            step="0.01"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent transition-all duration-200"
+            [class.border-red-500]="ahorroForm.get('tasa')?.invalid && ahorroForm.get('tasa')?.touched"
+          />
+        </div>
+        <div>
+          <label for="meses" class="block text-sm font-semibold text-gray-900 mb-2">
+            Meses <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="meses"
+            type="number"
+            formControlName="meses"
+            placeholder="12"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent transition-all duration-200"
+            [class.border-red-500]="ahorroForm.get('meses')?.invalid && ahorroForm.get('meses')?.touched"
+          />
+        </div>
+      </div>
+      <button
+        type="submit"
+        [disabled]="!ahorroForm.valid || loadingAhorro"
+        class="w-full bg-cyan-600 hover:bg-cyan-700 disabled:bg-gray-400 text-white font-semibold px-6 py-2.5 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
+      >
+        <span *ngIf="!loadingAhorro">Simular</span>
+        <span *ngIf="loadingAhorro" class="flex items-center gap-2">
+          <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Calculando...
+        </span>
+      </button>
+    </form>
+
+    <div *ngIf="resultadoAhorro" class="mt-8 bg-cyan-50 border border-cyan-200 rounded-xl p-6">
+      <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Resultados de la Simulación
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-lg p-4">
+          <p class="text-sm text-gray-500 mb-1">Saldo Final</p>
+          <p class="text-2xl font-bold text-gray-900">${{ resultadoAhorro.saldoFinal | number: '1.2-2' }}</p>
+        </div>
+        <div class="bg-white rounded-lg p-4">
+          <p class="text-sm text-gray-500 mb-1">Intereses Ganados</p>
+          <p class="text-2xl font-bold text-gray-900">${{ resultadoAhorro.interesesGanados | number: '1.2-2' }}</p>
+        </div>
+        <div class="bg-white rounded-lg p-4">
+          <p class="text-sm text-gray-500 mb-1">Depósitos Totales</p>
+          <p class="text-2xl font-bold text-gray-900">${{ resultadoAhorro.totalDepositado | number: '1.2-2' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

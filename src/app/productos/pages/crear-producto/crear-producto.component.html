@@ -1,0 +1,136 @@
+<section class="min-h-screen bg-gradient-to-br from-slate-100 via-gray-50 to-cyan-50 px-8 py-8">
+  <!-- Breadcrumb -->
+  <nav class="text-sm text-gray-500 mb-4">
+    <span class="cursor-pointer hover:text-gray-700" routerLink="/dashboard">Dashboard</span>
+    <span class="mx-2">›</span>
+    <span class="cursor-pointer hover:text-gray-700" routerLink="/productos">Productos</span>
+    <span class="mx-2">›</span>
+    <span class="text-gray-900 font-medium">{{ isAdmin ? 'Nuevo Producto' : 'Solicitar Producto' }}</span>
+  </nav>
+
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">{{ isAdmin ? 'Crear Nuevo Producto' : 'Solicitar Producto' }}</h1>
+    <p class="text-gray-600 mt-1 text-sm">
+      {{ isAdmin
+        ? 'Abre una nueva cuenta, inversión o préstamo para un cliente.'
+        : 'Tu solicitud quedará pendiente hasta que un administrador la apruebe.' }}
+    </p>
+  </div>
+
+  <div *ngIf="error" class="mb-6 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm flex items-center gap-2">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+    </svg>
+    {{ error }}
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 max-w-2xl">
+    <form [formGroup]="productForm" (ngSubmit)="onCreate()" class="p-8 space-y-6">
+
+      <!-- Tipo de Producto -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-900 mb-2">Tipo de Producto <span class="text-red-500">*</span></label>
+        <select formControlName="tipo" (change)="onTipoChange()"
+          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent">
+          <option value="">Selecciona un tipo</option>
+          <option value="cuenta-ahorro">Cuenta de Ahorro</option>
+          <option value="cuenta-corriente">Cuenta Corriente</option>
+          <option value="cdt">CDT (Certificado de Depósito a Término)</option>
+          <option value="prestamo-personal">Préstamo Personal</option>
+        </select>
+      </div>
+
+      <!-- Cliente (solo admin) -->
+      <div *ngIf="isAdmin">
+        <label class="block text-sm font-semibold text-gray-900 mb-2">Cliente <span class="text-red-500">*</span></label>
+        <select formControlName="clienteId"
+          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent">
+          <option value="">Selecciona un cliente</option>
+          <option *ngFor="let c of clientes" [value]="c.id">
+            {{ c.nombre }} {{ c.apellido }} — {{ c.email }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Nombre del producto -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-900 mb-2">Nombre del producto <span class="text-red-500">*</span></label>
+        <input type="text" formControlName="nombre" placeholder="Ej: Cuenta de Ahorro Principal"
+          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent" />
+      </div>
+
+      <!-- Saldo Inicial (cuentas) / Monto aprobado (préstamo) -->
+      <div *ngIf="productForm.get('tipo')?.value !== 'cdt'">
+        <label class="block text-sm font-semibold text-gray-900 mb-2">
+          {{ productForm.get('tipo')?.value === 'prestamo-personal' ? 'Monto Aprobado' : 'Saldo Inicial' }}
+          <span class="text-red-500">*</span>
+        </label>
+        <input type="number" formControlName="saldoInicial" placeholder="0.00" step="0.01"
+          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent" />
+      </div>
+
+      <!-- Cupo de Sobregiro (cuenta corriente) -->
+      <div *ngIf="showCupoSobregiro">
+        <label class="block text-sm font-semibold text-gray-900 mb-2">Cupo de Sobregiro</label>
+        <input type="number" formControlName="cupoSobregiro" placeholder="1000000" step="0.01"
+          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent" />
+        <p class="mt-1 text-xs text-gray-500">Límite permitido para sobregiro</p>
+      </div>
+
+      <!-- Capital Inicial (CDT) -->
+      <div *ngIf="showCapitalInicial">
+        <label class="block text-sm font-semibold text-gray-900 mb-2">Capital Inicial <span class="text-red-500">*</span></label>
+        <input type="number" formControlName="capitalInicial" placeholder="0.00" step="0.01"
+          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent" />
+      </div>
+
+      <!-- Plazo en meses (CDT) -->
+      <div *ngIf="showPlazo">
+        <label class="block text-sm font-semibold text-gray-900 mb-2">Plazo en Meses <span class="text-red-500">*</span></label>
+        <input type="number" formControlName="plazoMeses" placeholder="12"
+          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent" />
+      </div>
+
+      <!-- Tasa Efectiva Anual (CDT) -->
+      <div *ngIf="showTasaCdt">
+        <label class="block text-sm font-semibold text-gray-900 mb-2">Tasa Efectiva Anual (%) <span class="text-red-500">*</span></label>
+        <input type="number" formControlName="tasaEfectivaAnual" placeholder="9.75" step="0.01"
+          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent" />
+      </div>
+
+      <!-- Tasa Mensual + Cuotas (Préstamo Personal) -->
+      <div *ngIf="showTasaYCuotas" class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-900 mb-2">Tasa Mensual (%) <span class="text-red-500">*</span></label>
+          <input type="number" formControlName="tasaMensual" placeholder="1.85" step="0.01"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-900 mb-2">Número de Cuotas <span class="text-red-500">*</span></label>
+          <input type="number" formControlName="numeroCuotas" placeholder="36"
+            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-transparent" />
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex gap-4 pt-2">
+        <button type="submit" [disabled]="!productForm.valid || loading"
+          class="flex-1 bg-cyan-600 hover:bg-cyan-700 disabled:bg-gray-400 text-white font-semibold px-6 py-2.5 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2">
+          <span *ngIf="!loading">{{ isAdmin ? 'Crear Producto' : 'Enviar Solicitud' }}</span>
+          <span *ngIf="loading" class="flex items-center gap-2">
+            <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Creando...
+          </span>
+        </button>
+        <button type="button" routerLink="/productos" [disabled]="loading"
+          class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold px-6 py-2.5 rounded-lg transition-colors duration-200">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+</section>

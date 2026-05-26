@@ -1,0 +1,103 @@
+<section class="min-h-screen bg-gray-50 px-8 py-8">
+  <!-- Breadcrumb -->
+  <nav class="text-sm text-gray-500 mb-4">
+    <span>Dashboard</span>
+    <span class="mx-2">›</span>
+    <span class="text-gray-900 font-medium">Clientes</span>
+  </nav>
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Clientes</h1>
+    <p class="text-gray-600 mt-1 text-sm">Consulta los clientes registrados y sus productos financieros.</p>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex justify-center py-20">
+    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-900"></div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
+    {{ error }}
+  </div>
+
+  <!-- Tabla de clientes -->
+  <div *ngIf="!loading && !error" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
+        <tr>
+          <th class="text-left font-semibold px-6 py-3">Cliente</th>
+          <th class="text-left font-semibold px-6 py-3">Usuario</th>
+          <th class="text-left font-semibold px-6 py-3">Email</th>
+          <th class="text-left font-semibold px-6 py-3">Cédula</th>
+          <th class="text-right font-semibold px-6 py-3">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <tr *ngFor="let c of clientes" class="hover:bg-gray-50">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-cyan-600 flex items-center justify-center text-white text-xs font-bold">
+                {{ c.nombre ? c.nombre.charAt(0).toUpperCase() : 'C' }}
+              </div>
+              <span class="font-medium text-gray-900">{{ c.nombre }} {{ c.apellido }}</span>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-gray-600">{{ c.username ? '@' + c.username : '—' }}</td>
+          <td class="px-6 py-4 text-gray-600">{{ c.email }}</td>
+          <td class="px-6 py-4 text-gray-600">{{ c.cedula }}</td>
+          <td class="px-6 py-4 text-right">
+            <button (click)="verProductos(c)"
+              class="bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors duration-200">
+              Ver productos
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="clientes.length === 0">
+          <td colspan="5" class="px-6 py-10 text-center text-gray-500">No hay clientes registrados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal de detalle de productos -->
+  <div *ngIf="clienteSeleccionado" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4" (click)="cerrarDetalle()">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[80vh] overflow-y-auto" (click)="$event.stopPropagation()">
+      <div class="flex items-start justify-between p-6 border-b border-gray-100">
+        <div>
+          <h2 class="text-xl font-bold text-gray-900">{{ clienteSeleccionado.nombre }} {{ clienteSeleccionado.apellido }}</h2>
+          <p class="text-sm text-gray-500">Productos financieros</p>
+        </div>
+        <button (click)="cerrarDetalle()" class="text-gray-400 hover:text-gray-600">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6">
+        <div *ngIf="loadingProductos" class="flex justify-center py-10">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+        </div>
+
+        <div *ngIf="!loadingProductos && productosCliente.length === 0" class="text-center py-10 text-gray-500">
+          Este cliente no tiene productos.
+        </div>
+
+        <div *ngIf="!loadingProductos" class="space-y-3">
+          <div *ngFor="let p of productosCliente" class="border border-gray-200 rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <p class="font-semibold text-gray-900">{{ p.nombre }}</p>
+              <p class="text-xs text-gray-500">{{ getTipoProductoTitle(p.tipoProducto) }}</p>
+              <p class="text-sm text-gray-700 mt-1">Saldo: ${{ p.saldo | number: '1.2-2' }}</p>
+            </div>
+            <span [ngClass]="getEstadoBadgeClass(p.estado)" class="text-xs font-semibold px-3 py-1 rounded-full">
+              {{ getEstadoLabel(p.estado) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

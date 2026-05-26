@@ -1,0 +1,167 @@
+<section class="min-h-screen bg-gradient-to-br from-slate-100 via-gray-50 to-cyan-50 px-8 py-8">
+  <!-- Breadcrumb -->
+  <nav class="text-sm text-gray-500 mb-4">
+    <span>Home</span>
+    <span class="mx-2">›</span>
+    <span class="text-gray-900 font-medium">Dashboard</span>
+  </nav>
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+    <p class="text-gray-600 mt-1 text-sm">
+      {{ isAdmin ? 'Resumen general del banco.' : 'Resumen general de tu cuenta bancaria.' }}
+    </p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex justify-center py-20">
+    <div class="flex flex-col items-center gap-4">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-700"></div>
+      <p class="text-gray-500">Cargando dashboard...</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm mb-6">
+    <div class="flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+      </svg>
+      <span>{{ error }}</span>
+    </div>
+  </div>
+
+  <div *ngIf="dashboard && !loading">
+    <!-- Hero CLIENTE: su saldo -->
+    <div *ngIf="!isAdmin" class="rounded-3xl bg-gradient-to-br from-cyan-600 via-cyan-700 to-slate-900 p-8 text-white shadow-xl shadow-cyan-900/20 relative overflow-hidden mb-6">
+      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10"></div>
+      <div class="absolute right-16 top-24 w-28 h-28 rounded-full bg-white/10"></div>
+      <div class="relative">
+        <p class="text-white/70 text-sm uppercase tracking-widest font-semibold">Tu saldo total</p>
+        <p class="text-5xl font-bold tracking-tight mt-2">${{ dashboard.saldoTotalCuentas | number: '1.2-2' }}</p>
+        <div class="mt-6 flex flex-wrap gap-6 text-sm">
+          <div>
+            <p class="text-white/60">Productos</p>
+            <p class="font-semibold text-lg">{{ dashboard.totalProductos }}</p>
+          </div>
+          <div>
+            <p class="text-white/60">Activos</p>
+            <p class="font-semibold text-lg">{{ dashboard.productosActivos }}</p>
+          </div>
+          <div>
+            <p class="text-white/60">Movimientos</p>
+            <p class="font-semibold text-lg">{{ dashboard.totalTransacciones }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero ADMIN: resumen de gestión (sin dinero agregado) -->
+    <div *ngIf="isAdmin" class="rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-cyan-900 p-8 text-white shadow-xl shadow-slate-900/20 relative overflow-hidden mb-6">
+      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/5"></div>
+      <div class="absolute right-16 top-24 w-28 h-28 rounded-full bg-white/5"></div>
+      <div class="relative">
+        <p class="text-white/70 text-sm uppercase tracking-widest font-semibold">Resumen del banco</p>
+        <p class="text-2xl font-bold tracking-tight mt-2">Panel de administración</p>
+        <div class="mt-6 flex flex-wrap gap-8 text-sm">
+          <div>
+            <p class="text-white/60">Clientes</p>
+            <p class="font-bold text-3xl">{{ dashboard.totalClientes }}</p>
+          </div>
+          <div>
+            <p class="text-white/60">Productos</p>
+            <p class="font-bold text-3xl">{{ dashboard.totalProductos }}</p>
+          </div>
+          <div>
+            <p class="text-white/60">Activos</p>
+            <p class="font-bold text-3xl">{{ dashboard.productosActivos }}</p>
+          </div>
+          <div>
+            <p class="text-white/60">Transacciones</p>
+            <p class="font-bold text-3xl">{{ dashboard.totalTransacciones }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats con color -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Total Productos -->
+      <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium mb-1">Total Productos</p>
+            <p class="text-3xl font-bold text-gray-900">{{ dashboard.totalProductos }}</p>
+          </div>
+          <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl p-3 shadow-lg shadow-emerald-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+          </div>
+        </div>
+        <p class="text-xs text-emerald-600 mt-4 font-medium">{{ dashboard.productosActivos }} activos</p>
+      </div>
+
+      <!-- Cliente: Saldo Total / Admin: Clientes -->
+      <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium mb-1">{{ isAdmin ? 'Clientes' : 'Saldo Total' }}</p>
+            <p class="text-2xl font-bold text-gray-900">
+              <span *ngIf="!isAdmin">${{ dashboard.saldoTotalCuentas | number: '1.0-0' }}</span>
+              <span *ngIf="isAdmin">{{ dashboard.totalClientes }}</span>
+            </p>
+          </div>
+          <div class="bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl p-3 shadow-lg shadow-cyan-200">
+            <svg *ngIf="!isAdmin" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <svg *ngIf="isAdmin" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+        </div>
+        <p class="text-xs text-cyan-600 mt-4 font-medium">{{ isAdmin ? 'Registrados' : 'Disponible' }}</p>
+      </div>
+
+      <!-- Cartera Préstamos -->
+      <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium mb-1">Cartera Préstamos</p>
+            <p class="text-2xl font-bold text-gray-900">${{ dashboard.carteraPrestamos | number: '1.0-0' }}</p>
+          </div>
+          <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl p-3 shadow-lg shadow-amber-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <p class="text-xs text-amber-600 mt-4 font-medium">Deuda total</p>
+      </div>
+
+      <!-- Total Transacciones -->
+      <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium mb-1">Transacciones</p>
+            <p class="text-3xl font-bold text-gray-900">{{ dashboard.totalTransacciones }}</p>
+          </div>
+          <div class="bg-gradient-to-br from-violet-500 to-purple-700 rounded-xl p-3 shadow-lg shadow-violet-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12M8 11h12M8 15h12M3 7h.01M3 11h.01M3 15h.01" />
+            </svg>
+          </div>
+        </div>
+        <p class="text-xs text-violet-600 mt-4 font-medium">Histórico</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && !error && !dashboard" class="text-center py-20">
+    <p class="text-gray-500">No hay datos disponibles</p>
+  </div>
+</section>

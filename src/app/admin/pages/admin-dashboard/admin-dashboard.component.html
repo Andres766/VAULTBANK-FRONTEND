@@ -1,0 +1,102 @@
+<section class="min-h-screen bg-gradient-to-br from-slate-100 via-gray-50 to-cyan-50 px-8 py-8">
+  <!-- Breadcrumb -->
+  <nav class="text-sm text-gray-500 mb-4">
+    <span>Dashboard</span>
+    <span class="mx-2">›</span>
+    <span class="text-gray-900 font-medium">Panel Administrativo</span>
+  </nav>
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Panel Administrativo</h1>
+    <p class="text-gray-600 mt-1 text-sm">Gestiona usuarios, productos, transacciones y configuraciones.</p>
+  </div>
+
+  <!-- Estadísticas -->
+  <div *ngIf="dashboard" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-md transition-shadow duration-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600 font-medium">Total Usuarios</p>
+          <p class="text-3xl font-bold text-gray-900 mt-2">{{ dashboard.totalUsuarios }}</p>
+        </div>
+        <div class="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 10h.01M13 16h.01M12.854 13.854A4 4 0 0019 12" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-md transition-shadow duration-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600 font-medium">Total Clientes</p>
+          <p class="text-3xl font-bold text-gray-900 mt-2">{{ dashboard.totalClientes }}</p>
+        </div>
+        <div class="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-md transition-shadow duration-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600 font-medium">Total Productos</p>
+          <p class="text-3xl font-bold text-gray-900 mt-2">{{ dashboard.totalProductos }}</p>
+        </div>
+        <div class="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-md transition-shadow duration-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600 font-medium">Total Transacciones</p>
+          <p class="text-3xl font-bold text-gray-900 mt-2">{{ dashboard.totalTransacciones }}</p>
+        </div>
+        <div class="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menú de Administración -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <a
+      routerLink="/admin/usuarios"
+      class="bg-white rounded-2xl border border-gray-200 p-8 hover:shadow-md hover:border-cyan-200 transition-all duration-200 flex flex-col items-start group cursor-pointer"
+    >
+      <div class="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center mb-4 group-hover:bg-cyan-200 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 10h.01M13 16h.01M12.854 13.854A4 4 0 0019 12" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-gray-900 mb-2">Gestionar Usuarios</h3>
+      <p class="text-gray-600 text-sm">Crear, editar y eliminar usuarios del sistema</p>
+    </a>
+
+    <a
+      routerLink="/admin/tasas"
+      class="bg-white rounded-2xl border border-gray-200 p-8 hover:shadow-md hover:border-cyan-200 transition-all duration-200 flex flex-col items-start group cursor-pointer"
+    >
+      <div class="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center mb-4 group-hover:bg-cyan-200 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-gray-900 mb-2">Configurar Tasas</h3>
+      <p class="text-gray-600 text-sm">Actualizar tasas de interés para productos</p>
+    </a>
+  </div>
+</section>
