@@ -84,4 +84,9 @@ export class ApiService {
   getTasas(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/tasas`);
   }
+
+  // Opciones de menú
+  getOpciones(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/opciones`);
+  }
 }
